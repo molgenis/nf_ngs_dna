@@ -19,6 +19,7 @@ include { multiqc } from './modules/multiqc'
 def find_file(sample) {
 	runPrefix=sample.sequencingStartDate + "_" + sample.sequencer + "_" +sample.run + "_" + sample.flowcell
 	String path=params.tmpDataDir + "/results/" + runPrefix + "/Analysis/" + sample.externalSampleID
+	sample.multiqcFolder=params.tmpDataDir + "/results/" + runPrefix + "/Analysis/"
 	sample.files = file(path+"/*")
 	sample.analysisFolder=params.tmpDataDir + "/results/" + runPrefix + "/Analysis/"
 	sample.projectResultsDir=params.tmpDataDir+"/projects/POST_DRAGEN/"+sample.project+"/run01/results/"

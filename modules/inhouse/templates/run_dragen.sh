@@ -30,7 +30,6 @@ ref=$(awk -v b=${buildIDFieldIndex} 'BEGIN {FS=","}{if (NR>1){print $b}}' "!{par
 
 for line in "${lines[@]}"
 do
-
 	sampleId=$(echo "${line}" | awk 'BEGIN {FS="|"}{print $1}')
 	captKit=$(echo "${line}" | awk 'BEGIN {FS="|"}{print $2}')
 	mkdir -p "!{params.resultsDir}/${rawdata}/Analysis/${sampleId}"
@@ -90,7 +89,13 @@ do
 
 
 		case_counts="!{params.resultsDir}/${rawdata}/Analysis/${sampleId}/${sampleId}.target.counts.gz"
-		first_pon=$(ls -1 /staging/development//PanelOfNormal_CNV/targetCounts/*target.counts.gz | head -1)
+		files=(/staging/development/PanelOfNormal_CNV/targetCounts/*target.counts.gz)
+		if [[ -e "${files[0]}" ]]; then
+			first_pon="${files[0]}"
+		else
+			echo "No CNV files found, exit"
+			exit 1
+		fi	
 
 		# header and put cnv-filter-duplicate-alignments to 0
 		zgrep "^#" "${case_counts}" | sed 's/cnv-filter-duplicate-alignments=1/cnv-filter-duplicate-alignments=0/g' > 'case_header.txt'
@@ -124,8 +129,8 @@ do
 			--cnv-max-percent-zero-samples 100 \
 			--cnv-max-percent-zero-targets 100 \
 			--cnv-target-factor-threshold 0
-			
-	else	
+
+	else
 		"/opt/dragen/!{params.dragenVersion}/bin/dragen" -f \
 			--enable-map-align-output true \
 			--enable-bam-indexing true \
@@ -156,6 +161,6 @@ do
 			--vc-enable-gatk-acceleration false \
 			--cnv-segmentation-mode hslm \
 			--cnv-target-factor-threshold 0.05
-			
+
 	fi
 done
